@@ -71,7 +71,13 @@ final class App
             session_save_path($sessionPath);
         }
 
+        // Keep other PHP applications on this host from replacing our session cookie.
+        session_name('EDUCMSSESSID' . substr(hash('sha256', $this->basePath), 0, 12));
         session_start([
+            'use_cookies' => true,
+            'use_only_cookies' => true,
+            'cookie_path' => rtrim(url('/'), '/') . '/',
+            'cookie_domain' => '',
             'cookie_httponly' => true,
             'cookie_samesite' => 'Lax',
             'use_strict_mode' => true,

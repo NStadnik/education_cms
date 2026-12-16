@@ -15,17 +15,32 @@ final class AdminController extends AdminBaseController
 {
     public function login(): Response
     {
-        return $this->render('admin/login', ['title' => 'Вхід'], 'layouts/minimal');
+        return $this->loginForm();
     }
 
     public function authenticate(Request $request): Response
     {
-        Csrf::verify();
+        if (!Csrf::valid()) {
+            return $this->loginForm('Сесія форми завершилася або змінилася. Введіть email і пароль ще раз. Якщо помилка повторюється, перевірте, чи дозволені cookie для цього сайту.', 419);
+        }
         if (Container::get('auth')->attempt((string) $request->input('email'), (string) $request->input('password'))) {
             redirect('/admin');
         }
 
-        return $this->render('admin/login', ['title' => 'Вхід', 'error' => 'Невірний email або пароль.'], 'layouts/minimal');
+        return $this->loginForm('Невірний email або пароль.');
+    }
+
+    private function loginForm(?string $error = null, int $status = 200): Response
+    {
+        return new Response(
+            $this->view()->render('admin/login', ['title' => 'Вхід', 'error' => $error], 'layouts/minimal'),
+            $status,
+            [
+                'Cache-Control' => 'no-store, private',
+                'Pragma' => 'no-cache',
+                'Expires' => '0',
+            ]
+        );
     }
 
     public function logout(): Response

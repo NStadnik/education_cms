@@ -19,10 +19,20 @@ final class Csrf
         return '<input type="hidden" name="_csrf" value="' . e(self::token()) . '">';
     }
 
-    public static function verify(): void
+    public static function valid(): bool
     {
         $token = $_POST['_csrf'] ?? '';
-        if (!$token || !hash_equals($_SESSION['_csrf'] ?? '', $token)) {
+        $sessionToken = $_SESSION['_csrf'] ?? '';
+
+        return is_string($token) && $token !== ''
+            && is_string($sessionToken) && $sessionToken !== ''
+            && hash_equals($sessionToken, $token);
+    }
+
+    public static function verify(): void
+    {
+        if (!self::valid()) {
+            $token = $_POST['_csrf'] ?? '';
             http_response_code(419);
             if (Debug::enabled(base_path())) {
                 exit(
