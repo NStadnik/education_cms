@@ -34,6 +34,7 @@ final class Debug
         error_reporting(E_ALL);
 
         set_exception_handler(static function (Throwable $e) use ($enabled): void {
+            error_log((string) $e);
             http_response_code(500);
             if (!$enabled) {
                 echo 'Server error';

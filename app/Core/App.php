@@ -68,6 +68,9 @@ final class App
             mkdir($sessionPath, 0775, true);
         }
         if (is_writable($sessionPath)) {
+            // A directory is a save path for files, not for memcached/Redis.
+            // Override the hosting default before assigning our local path.
+            session_module_name('files');
             session_save_path($sessionPath);
         }
 
@@ -92,6 +95,8 @@ final class App
             if (Debug::enabled($this->basePath)) {
                 throw $exception;
             }
+
+            error_log((string) $exception);
 
             if (strtolower($_SERVER['HTTP_X_REQUESTED_WITH'] ?? '') === 'xmlhttprequest') {
                 return new Response(json_encode(['ok' => false, 'message' => 'Помилка сервера.'], JSON_UNESCAPED_UNICODE), 500, [
